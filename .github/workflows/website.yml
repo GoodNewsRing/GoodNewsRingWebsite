@@ -1,0 +1,42 @@
+name: website-ci
+
+# 官网的构建校验。产物是静态文件，发布交给部署方（nginx / 静态托管）。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: install
+        run: npm ci --no-audit --no-fund
+
+      - name: type check
+        run: npx tsc -b
+
+      - name: build
+        run: npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: website-dist
+          path: dist
+          retention-days: 7

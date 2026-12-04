@@ -1,0 +1,45 @@
+/* 捷音坊官网主题 —— 沿用主产品的「红红火火」配色，但更克制、更适合展示 */
+
+:root {
+  --gnr-red: #f5222d;
+  --gnr-red-deep: #cf1322;
+  --gnr-gold: #ffc107;
+  --gnr-orange: #ff6d00;
+  --gnr-ink: #14100f;
+  --gnr-ink-soft: #3b3230;
+  --gnr-paper: #fffaf7;
+  --gnr-paper-dim: #f7ece7;
+
+  --gnr-gradient-hot: linear-gradient(135deg, var(--gnr-red) 0%, var(--gnr-orange) 55%, var(--gnr-gold) 100%);
+  --gnr-gradient-ink: linear-gradient(180deg, var(--gnr-ink) 0%, #2a1a18 100%);
+  --gnr-shadow: 0 24px 60px -20px rgba(245, 34, 45, 0.35);
+
+  --gnr-font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif;
+  --gnr-font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--gnr-font-sans);
+  background: var(--gnr-paper);
+  color: var(--gnr-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 滚动到锚点时留出吸顶导航的高度 */
+section[id] { scroll-margin-top: 84px; }
+
+::selection { background: var(--gnr-red); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
