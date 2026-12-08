@@ -1,42 +1,43 @@
-import { Button } from 'antd'
-import { GithubOutlined, RocketOutlined } from '@ant-design/icons'
+import { useAppSelector } from '../store/hooks'
+import type { SiteState } from '../store/siteSlice'
 
-const REPO = 'https://github.com/GoodNewsRing/GoodNewsRing'
+const REPO = 'https://github.com/GoodNewsRing'
 
-const LINKS = [
-  { href: '#features', label: '功能' },
-  { href: '#showcase', label: '演示' },
-  { href: '#architecture', label: '架构' },
+const LINKS: { href: string; label: string; stage: SiteState['stage'] }[] = [
+  { href: '#neng', label: '能做什么', stage: 'hero' },
+  { href: '#shi', label: '试一试', stage: 'showcase' },
+  { href: '#jia', label: '接进来', stage: 'closing' },
+  { href: '#tai', label: '底座', stage: 'closing' },
 ]
 
 export default function Nav() {
-  return (
-    <nav className="gnr-nav">
-      <a className="gnr-brand" href="#top">
-        <span className="gnr-brand-mark" aria-hidden />
-        捷音坊 <span style={{ opacity: 0.5, fontWeight: 500 }}>GoodNewsRing</span>
-      </a>
+  const struck = useAppSelector((s) => s.site.gongStruck)
+  const stage = useAppSelector((s) => s.site.stage)
 
-      <div className="gnr-nav-links">
+  return (
+    <header className="gnr-brandbar">
+      <a className="gnr-brand" href="#top" aria-label="捷音坊首页">
+        <span className="gnr-seal" aria-hidden>
+          捷
+        </span>
+        <span className="gnr-brand-name">捷音坊</span>
+        <span className="gnr-brand-en">GoodNewsRing</span>
+        {struck > 0 && (
+          <span className="gnr-brand-count" aria-live="polite">
+            已敲 {struck} 次
+          </span>
+        )}
+      </a>
+      <nav className="gnr-nav" aria-label="页面分区">
         {LINKS.map((l) => (
-          <a key={l.href} href={l.href}>
+          <a key={l.href} href={l.href} aria-current={stage === l.stage ? 'page' : undefined}>
             {l.label}
           </a>
         ))}
-      </div>
-
-      <div style={{ display: 'flex', gap: 8 }}>
-        <Button
-          icon={<GithubOutlined />}
-          href={REPO}
-          target="_blank"
-          rel="noreferrer noopener"
-          aria-label="在 GitHub 上查看源码"
-        />
-        <Button type="primary" icon={<RocketOutlined />} href="#features">
-          了解它
-        </Button>
-      </div>
-    </nav>
+        <a className="gnr-nav-gh" href={REPO} target="_blank" rel="noopener noreferrer">
+          GitHub <span aria-hidden>↗</span>
+        </a>
+      </nav>
+    </header>
   )
 }

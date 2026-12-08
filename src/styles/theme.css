@@ -1,43 +1,67 @@
-/* 捷音坊官网主题 —— 沿用主产品的「红红火火」配色，但更克制、更适合展示 */
+/* 捷音坊官网主题 —— 宣纸、朱砂、青铜。
+   颜色与 src/theme.ts 里的 Ant Design 令牌保持一致。 */
 
-:root {
-  --gnr-red: #f5222d;
-  --gnr-red-deep: #cf1322;
-  --gnr-gold: #ffc107;
-  --gnr-orange: #ff6d00;
-  --gnr-ink: #14100f;
-  --gnr-ink-soft: #3b3230;
-  --gnr-paper: #fffaf7;
-  --gnr-paper-dim: #f7ece7;
-
-  --gnr-gradient-hot: linear-gradient(135deg, var(--gnr-red) 0%, var(--gnr-orange) 55%, var(--gnr-gold) 100%);
-  --gnr-gradient-ink: linear-gradient(180deg, var(--gnr-ink) 0%, #2a1a18 100%);
-  --gnr-shadow: 0 24px 60px -20px rgba(245, 34, 45, 0.35);
-
-  --gnr-font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB',
-    'Microsoft YaHei', 'Segoe UI', Roboto, sans-serif;
-  --gnr-font-mono: 'JetBrains Mono', 'SFMono-Regular', Consolas, monospace;
+@font-face {
+  font-family: 'GNR Serif';
+  src: url('/fonts/gnr-serif-sub.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
 }
 
-* { box-sizing: border-box; }
+:root {
+  --ink: #1a1214;
+  --ink-2: #2b2022;
+  --paper: #f6efe6;
+  --paper-2: #efe4d6;
+  --red: #d8272b;
+  --red-2: #b01418;
+  --gold: #d99a2b;
+  --line: rgba(26, 18, 20, 0.14);
+  --ink-fg: #f6efe6;
+  --dim: rgba(246, 239, 230, 0.62);
 
-html, body, #root { height: 100%; }
+  --serif: 'GNR Serif', 'Noto Serif CJK SC', 'Songti SC', serif;
+  --sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
 
 body {
   margin: 0;
-  font-family: var(--gnr-font-sans);
-  background: var(--gnr-paper);
-  color: var(--gnr-ink);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* 滚动到锚点时留出吸顶导航的高度 */
-section[id] { scroll-margin-top: 84px; }
+section[id],
+footer[id] {
+  scroll-margin-top: 0;
+}
 
-::selection { background: var(--gnr-red); color: #fff; }
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--red);
+  color: #fff;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

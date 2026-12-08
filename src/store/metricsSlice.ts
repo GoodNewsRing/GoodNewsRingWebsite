@@ -1,54 +1,146 @@
-import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
+import { createAsyncThunk, createSlice, type PayloadAction } from '@reduxjs/toolkit'
 
-/** 官网展示用的产品数据——真实环境里由 GoodNewsRingApiServer 提供 */
 export interface Metric {
   id: string
   name: string
   value: number
   target: number
   unit: string
-  trend: number[]
+  /** 小数位 */
+  decimals: number
+  history: number[]
+  /** 一次上报的增量，演示「上报一批数据」用 */
+  step: number
+  rule: string
+}
+
+export interface FeedEntry {
+  id: number
+  channel: string
+  message: string
+  delta: number
+  at: number
 }
 
 const METRICS: Metric[] = [
-  { id: 'stars', name: 'GitHub Stars', value: 1284, target: 1500, unit: '★', trend: [120, 260, 410, 620, 880, 1080, 1284] },
-  { id: 'users', name: '周活用户', value: 8642, target: 10000, unit: '人', trend: [2100, 3400, 4900, 6100, 7300, 8000, 8642] },
-  { id: 'revenue', name: '月度营收', value: 42, target: 50, unit: '万元', trend: [8, 14, 21, 27, 33, 38, 42] },
+  {
+    id: 'stars',
+    name: 'GitHub Stars',
+    value: 1284,
+    target: 1500,
+    unit: '★',
+    decimals: 0,
+    history: [1102, 1140, 1175, 1198, 1231, 1260, 1284],
+    step: 46,
+    rule: '超过 1500 或单次 +50 就响',
+  },
+  {
+    id: 'users',
+    name: '周活用户',
+    value: 1086,
+    target: 1200,
+    unit: '人',
+    decimals: 0,
+    history: [820, 884, 924, 968, 1002, 1043, 1086],
+    step: 74,
+    rule: '超过 1200 或单周 +80 就响',
+  },
+  {
+    id: 'revenue',
+    name: '月度营收',
+    value: 3.6,
+    target: 5,
+    unit: '万',
+    decimals: 1,
+    history: [2.2, 2.5, 2.8, 3.0, 3.2, 3.4, 3.6],
+    step: 0.3,
+    rule: '超过 5 万或单次 +0.4 万就响',
+  },
 ]
 
-/** 模拟一次「从后端拉取指标」的异步请求，演示 thunk 用法 */
-export const fetchMetrics = createAsyncThunk<Metric[], void>(
-  'metrics/fetch',
-  async () => {
-    await new Promise((r) => setTimeout(r, 700))
-    return METRICS
-  },
-)
+const CHANNELS = ['企业微信', '钉钉', '飞书', 'Slack', 'Telegram']
+
+export const fmt = (value: number, decimals: number) =>
+  decimals ? value.toFixed(decimals) : String(Math.round(value))
+
+/** 模拟从后端拉取指标；接真实后端时把 setTimeout 换成 fetch 即可。 */
+export const fetchMetrics = createAsyncThunk<Metric[], void>('metrics/fetch', async () => {
+  await new Promise((resolve) => setTimeout(resolve, 500))
+  return METRICS
+})
 
 interface MetricsState {
   items: Metric[]
   loading: boolean
   error: string | null
-  /** 最近一次「响铃」的指标 id，用来触发动画 */
-  ringing: string | null
+  feed: FeedEntry[]
+  nextFeedId: number
+  /** 本次上报是否越过了目标；由父组件读出来决定要不要敲锣 */
+  lastGoalHit: { metricId: string; at: number } | null
 }
 
 const initialState: MetricsState = {
   items: [],
   loading: false,
   error: null,
-  ringing: null,
+  feed: [],
+  nextFeedId: 1,
+  lastGoalHit: null,
+}
+
+function pushFeed(
+  state: MetricsState,
+  entry: Omit<FeedEntry, 'id' | 'at' | 'channel'>,
+  channelIndex: number,
+) {
+  state.feed.unshift({
+    ...entry,
+    id: state.nextFeedId++,
+    channel: CHANNELS[channelIndex % CHANNELS.length],
+    at: Date.now(),
+  })
+  state.feed = state.feed.slice(0, 4)
 }
 
 const metricsSlice = createSlice({
   name: 'metrics',
   initialState,
   reducers: {
-    ring(state, action: { payload: string; type: string }) {
-      state.ringing = action.payload
+    /** 上报一批数据：值上涨、历史滚动、写入一条普通通知。 */
+    reportMetric(state, action: PayloadAction<string>) {
+      const item = state.items.find((m) => m.id === action.payload)
+      if (!item) return
+      item.value = +(item.value + item.step).toFixed(item.decimals + 1)
+      item.history = [...item.history.slice(1), item.value]
+      if (item.value >= item.target) {
+        state.lastGoalHit = { metricId: item.id, at: Date.now() }
+      }
     },
-    stopRinging(state) {
-      state.ringing = null
+    /** 指标越过目标：写一条「听到锣响」的通知。 */
+    goalNotice(state, action: PayloadAction<string>) {
+      const item = state.items.find((m) => m.id === action.payload)
+      if (!item) return
+      pushFeed(
+        state,
+        {
+          delta: item.step,
+          message: `${item.name} 越过了目标 ${fmt(item.target, item.decimals)} ${item.unit}，团队听见了一声锣。`,
+        },
+        state.feed.length + 2,
+      )
+    },
+    /** 普通上报：写一条「通知已发出」的消息。 */
+    reportNotice(state, action: PayloadAction<{ metricId: string; delta: number }>) {
+      const item = state.items.find((m) => m.id === action.payload.metricId)
+      if (!item) return
+      pushFeed(
+        state,
+        {
+          delta: action.payload.delta,
+          message: `${item.name} 上报 +${fmt(action.payload.delta, item.decimals)} ${item.unit}，通知已发出。`,
+        },
+        state.feed.length + 1,
+      )
     },
   },
   extraReducers: (builder) => {
@@ -68,5 +160,5 @@ const metricsSlice = createSlice({
   },
 })
 
-export const { ring, stopRinging } = metricsSlice.actions
+export const { reportMetric, goalNotice, reportNotice } = metricsSlice.actions
 export default metricsSlice.reducer

@@ -1,42 +1,58 @@
 # 捷音坊官网（GoodNewsRingWebsite）
 
-GoodNewsRing 的官网站点。技术栈与主产品前端保持一致，另外引入了 Redux Toolkit
-演示状态管理：
+GoodNewsRing 的对外产品介绍站点，纯静态单页。技术栈与主产品前端一致，并按要求用上
+Redux Toolkit + Thunk：
 
 - **TypeScript** + **React 18**
-- **Ant Design 5**（主色沿用主产品的「红红火火」`#f5222d`）
-- **Redux Toolkit**：`siteSlice` 管交互状态（已探索的功能、当前指标、音效开关），
-  `metricsSlice` 用 `createAsyncThunk` 模拟一次指标拉取
+- **Ant Design 5**：主题令牌集中在 `src/theme.ts`
+- **Redux Toolkit**：
+  - `siteSlice` 管页面阶段、铜锣敲击次数、演示区选中指标、提示音开关；
+  - `metricsSlice` 用 `createAsyncThunk` 模拟一次指标拉取，`reportMetric` 等 reducer 驱动演示区。
 
 ## 本地开发
 
 ```bash
 npm install
 npm run dev      # http://localhost:58310
-npm run build    # 产物在 dist/
+npm run build    # 产物在 dist/，纯静态，交给任意静态托管
 npm run preview  # 预览构建产物
+npm run lint     # eslint，max-warnings 0
 ```
 
-## 部署
-
-构建产物是纯静态文件，可直接交给任意静态托管（或挂到现有 nginx）：
-
-```bash
-npm run build
-# 把 dist/ 下的内容放到站点根目录即可
-```
-
-## 内容维护
-
-文案按区块拆分，改文案不需要动布局：
+## 页面结构
 
 | 文件 | 内容 |
 | --- | --- |
-| `src/sections/Hero.tsx` | 首屏标题、导语、右侧指标卡 |
-| `src/sections/Features.tsx` | 六张功能卡片 |
-| `src/sections/Showcase.tsx` | 可交互的指标演示区 |
-| `src/sections/Architecture.tsx` | 架构组件清单 |
-| `src/styles/theme.css` | 配色与字体变量 |
+| `src/sections/Hero.tsx` | 首屏：标题、导语、可点击的铜锣 |
+| `src/components/Gong.tsx` | 铜锣矢量图与敲击动画（涟漪 + 锤子） |
+| `src/audio/gong.ts` | 现场合成的锣声，不依赖音频文件 |
+| `src/components/Band.tsx` | 四个概览数字 |
+| `src/sections/Features.tsx` | 六项能力 |
+| `src/sections/Showcase.tsx` | 可交互指标演示：上报数据、越线响锣、通知流 |
+| `src/sections/Integrate.tsx` | 接入示例（curl / CI / AI Agent 三个标签页） |
+| `src/sections/Architecture.tsx` | 五个服务的真实清单 |
+| `src/sections/Footer.tsx` | 页脚与仓库链接 |
+| `src/styles/theme.css` | 配色变量与字体声明 |
+| `src/styles/layout.css` | 各区块布局与响应式 |
 
-`src/store/metricsSlice.ts` 里的 `METRICS` 是演示数据，接真实后端时只要把
+## 字体
+
+标题用 Noto Serif CJK SC（宋体）的子集，放在 `public/fonts/gnr-serif-sub.woff2`
+（约 160 KB，只含本站用到的字形）。正文走系统字体栈，不额外下载。
+
+> 页面文案改动后如果新增了子集里没有的汉字，标题可能回退到系统宋体。
+> 需要重新生成子集时，收集页面用到的字符后用 `pyftsubset` 重新导出即可。
+
+## 演示数据
+
+`src/store/metricsSlice.ts` 里的 `METRICS` 是演示数据。接真实后端时，把
 `createAsyncThunk` 里的 `setTimeout` 换成 `fetch` 即可。
+
+## 部署
+
+构建产物是纯静态文件，交给任意静态托管或现有 nginx：
+
+```bash
+npm run build
+# 把 dist/ 下的内容放到站点根目录
+```

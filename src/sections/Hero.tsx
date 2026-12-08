@@ -1,62 +1,30 @@
-import { Button, Tag } from 'antd'
-import { GithubOutlined, SoundOutlined } from '@ant-design/icons'
+import Gong from '../components/Gong'
 
 const REPO = 'https://github.com/GoodNewsRing/GoodNewsRing'
 
-const CARDS = [
-  { label: 'GitHub Stars', value: '1,284', spark: [3, 5, 4, 7, 8, 9, 11] },
-  { label: '周活用户', value: '8,642', spark: [4, 5, 6, 7, 8, 9, 10] },
-  { label: '月度营收', value: '¥42万', spark: [2, 3, 5, 6, 7, 8, 9] },
-]
-
 export default function Hero() {
   return (
-    <section className="gnr-hero" id="top">
-      <div className="gnr-hero-inner">
-        <div>
-          <Tag className="gnr-eyebrow" bordered={false} icon={<SoundOutlined />}>
-            指标一动 · 锣鼓就响
-          </Tag>
-
-          <h1>
-            让每一个<em>增长</em>
-            <br />
-            都被听见
-          </h1>
-
-          <p className="lede">
-            捷音坊是一个给产品团队用的增长指标平台。你把真正在乎的数字放进来——
-            注册、营收、Stars——它们每上涨一次，整个团队都会听见一声响。
-          </p>
-
-          <div className="gnr-hero-actions">
-            <Button type="primary" size="large" href="#showcase">
-              看它怎么响
-            </Button>
-            <Button size="large" icon={<GithubOutlined />} href={REPO} target="_blank" rel="noreferrer noopener">
-              查看源码
-            </Button>
-          </div>
-        </div>
-
-        <div className="gnr-hero-cards" aria-hidden>
-          {CARDS.map((c) => (
-            <div className="gnr-hero-card" key={c.label}>
-              <div className="row">
-                <span className="label">{c.label}</span>
-              </div>
-              <div className="row">
-                <span className="num">{c.value}</span>
-                <span className="spark">
-                  {c.spark.map((h, i) => (
-                    <i key={i} style={{ height: `${h * 3}px` }} />
-                  ))}
-                </span>
-              </div>
-            </div>
-          ))}
+    <section className="gnr-hero" id="top" aria-labelledby="hero-title">
+      <div className="gnr-hero-copy">
+        <p className="gnr-ribbon">指标一动 · 锣鼓就响</p>
+        <h1 id="hero-title">
+          <span>让每一个增长，</span>
+          <span className="gnr-last">都有回声。</span>
+        </h1>
+        <p className="gnr-lede">
+          捷音坊是给产品团队用的增长指标平台。把团队真正在乎的数字——GitHub Stars、注册数、营收——接进来；
+          它们往上涨一次，大屏就响一次，通知渠道同时收到一次消息。
+        </p>
+        <div className="gnr-actions">
+          <a className="gnr-btn gnr-btn-primary" href="#shi">
+            敲一下试试
+          </a>
+          <a className="gnr-btn gnr-btn-ghost" href={REPO} target="_blank" rel="noopener noreferrer">
+            看源码 <span aria-hidden>↗</span>
+          </a>
         </div>
       </div>
+      <Gong />
     </section>
   )
 }
