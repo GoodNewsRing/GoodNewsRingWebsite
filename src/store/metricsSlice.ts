@@ -4,6 +4,8 @@ export interface Metric {
   id: string
   name: string
   value: number
+  /** 上一次的值，卡片上用来显示涨跌 */
+  prevValue: number
   target: number
   unit: string
   /** 小数位 */
@@ -27,6 +29,7 @@ const METRICS: Metric[] = [
     id: 'stars',
     name: 'GitHub Stars',
     value: 1284,
+    prevValue: 1260,
     target: 1500,
     unit: '★',
     decimals: 0,
@@ -38,6 +41,7 @@ const METRICS: Metric[] = [
     id: 'users',
     name: '周活用户',
     value: 1086,
+    prevValue: 1043,
     target: 1200,
     unit: '人',
     decimals: 0,
@@ -49,6 +53,7 @@ const METRICS: Metric[] = [
     id: 'revenue',
     name: '月度营收',
     value: 3.6,
+    prevValue: 3.4,
     target: 5,
     unit: '万',
     decimals: 1,
@@ -77,6 +82,8 @@ interface MetricsState {
   nextFeedId: number
   /** 本次上报是否越过了目标；由父组件读出来决定要不要敲锣 */
   lastGoalHit: { metricId: string; at: number } | null
+  /** 演示区累计命中目标的次数 */
+  goalHits: number
 }
 
 const initialState: MetricsState = {
@@ -86,6 +93,7 @@ const initialState: MetricsState = {
   feed: [],
   nextFeedId: 1,
   lastGoalHit: null,
+  goalHits: 0,
 }
 
 function pushFeed(
@@ -110,6 +118,7 @@ const metricsSlice = createSlice({
     reportMetric(state, action: PayloadAction<string>) {
       const item = state.items.find((m) => m.id === action.payload)
       if (!item) return
+      item.prevValue = item.value
       item.value = +(item.value + item.step).toFixed(item.decimals + 1)
       item.history = [...item.history.slice(1), item.value]
       if (item.value >= item.target) {
@@ -142,6 +151,34 @@ const metricsSlice = createSlice({
         state.feed.length + 1,
       )
     },
+    /** 演示区「敲一下锣」：写一条让指定指标 +1 的增长，并把命中的次数记下来。 */
+    ringCelebrate(state, action: PayloadAction<string>) {
+      const item = state.items.find((m) => m.id === action.payload)
+      if (!item) return
+      item.prevValue = item.value
+      item.value = +(item.value + Math.max(item.step / 6, 1)).toFixed(item.decimals + 1)
+      item.history = [...item.history.slice(1), item.value]
+      state.goalHits += 1
+    },
+    /** 全部指标打乱重来：换个起点，演示可以反复玩。 */
+    reshuffle(state) {
+      state.items = state.items.map((m) => {
+        const base = Math.max(1, Math.round(m.target * (0.55 + Math.random() * 0.35)))
+        const ratio = m.value / Math.max(1, m.target)
+        const start = Math.round(base * (ratio > 0.9 ? 0.8 : 0.7))
+        return {
+          ...m,
+          value: start,
+          prevValue: start,
+          history: Array.from({ length: 7 }, (_, i) =>
+            Math.round(start * (0.72 + i * 0.045 + Math.random() * 0.03)),
+          ).map((v) => +v.toFixed(m.decimals + 1)),
+        }
+      })
+      state.feed = []
+      state.lastGoalHit = null
+      state.goalHits = 0
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -160,5 +197,6 @@ const metricsSlice = createSlice({
   },
 })
 
-export const { reportMetric, goalNotice, reportNotice } = metricsSlice.actions
+export const { reportMetric, goalNotice, reportNotice, ringCelebrate, reshuffle } =
+  metricsSlice.actions
 export default metricsSlice.reducer

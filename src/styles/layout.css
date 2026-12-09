@@ -265,6 +265,23 @@
 
 .gnr-hammer {
   transform-origin: 432px 132px;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* 待机时锤子轻轻悬着，暗示这里可以敲。放在外层，避免和敲击的 inline transform 互相覆盖 */
+.gnr-hammer-idle {
+  transform-origin: 432px 132px;
+  animation: gnr-hammer-idle 3.6s ease-in-out infinite;
+}
+
+@keyframes gnr-hammer-idle {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-3deg);
+  }
 }
 
 .gnr-ripple {
@@ -284,6 +301,79 @@
     scale: 1.55;
     opacity: 0;
   }
+}
+
+/* 敲击瞬间飞出去的碎屑：从锣心沿各自角度飞出并淡出 */
+.gnr-spark {
+  transform-origin: 260px 260px;
+  animation: gnr-spark 0.9s cubic-bezier(0.16, 0.84, 0.3, 1) forwards;
+  pointer-events: none;
+}
+
+@keyframes gnr-spark {
+  0% {
+    translate: calc(var(--sx) * 0.12) calc(var(--sy) * 0.12);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    translate: var(--sx) var(--sy);
+    opacity: 0;
+  }
+}
+
+/* 「N 连击 · 徵」：只在连击时冒出来 */
+.gnr-gong-streak {
+  position: absolute;
+  top: -13%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 3px 10px;
+  border: 1px solid rgba(217, 154, 43, 0.5);
+  border-radius: 3px;
+  background: rgba(217, 154, 43, 0.12);
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--gold);
+  white-space: nowrap;
+  animation: gnr-streak-in 0.28s ease-out both;
+}
+
+@keyframes gnr-streak-in {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* 锣沿上的「已响 N 次」：命中的次数 */
+.gnr-gong-goal {
+  position: absolute;
+  right: 4%;
+  bottom: 16%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  color: rgba(246, 239, 230, 0.72);
+  white-space: nowrap;
+}
+
+.gnr-gong-goal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgba(217, 154, 43, 0.2);
 }
 
 .gnr-hit {
@@ -524,6 +614,257 @@
   font-size: 12px;
   color: var(--dim);
   font-weight: 400;
+}
+
+/* 指标卡上的涨跌角标 */
+.gnr-mcard-move {
+  margin-left: 8px;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  vertical-align: 2px;
+}
+
+.gnr-mcard-move.is-up {
+  color: var(--gold);
+}
+
+.gnr-mcard-move.is-down {
+  color: rgba(232, 145, 154, 0.85);
+}
+
+.gnr-mcard-num {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.gnr-mcard-num > small {
+  margin-left: 2px;
+}
+
+/* 面板右上角的两个开关 */
+.gnr-panel-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+
+.gnr-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: transparent;
+  border: 1px solid rgba(246, 239, 230, 0.4);
+}
+
+.gnr-live-dot.is-on {
+  background: var(--red);
+  border-color: var(--red);
+  animation: gnr-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes gnr-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(216, 39, 43, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 5px rgba(216, 39, 43, 0);
+  }
+}
+
+/* 看板 / 打榜 切换 */
+.gnr-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid rgba(246, 239, 230, 0.16);
+  border-radius: 3px;
+  width: fit-content;
+}
+
+.gnr-tab {
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--dim);
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+}
+
+.gnr-tab.is-on {
+  background: rgba(246, 239, 230, 0.1);
+  color: var(--ink-fg);
+}
+
+/* 排行榜 */
+.gnr-rank {
+  display: grid;
+  gap: 10px;
+  padding: 6px 0 2px;
+}
+
+.gnr-rank-row {
+  display: grid;
+  grid-template-columns: 18px minmax(72px, 1fr) minmax(80px, 2fr) 40px 44px;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+/* 窄屏把排行榜的涨幅列收掉，给名字与进度条让出空间 */
+@media (max-width: 520px) {
+  .gnr-rank-row {
+    grid-template-columns: 16px minmax(64px, 1fr) minmax(48px, 1.4fr) 36px;
+  }
+
+  .gnr-rank-move {
+    display: none;
+  }
+
+  .gnr-panel-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .gnr-panel-tools {
+    justify-content: flex-start;
+  }
+}
+
+.gnr-rank-row.is-top {
+  color: var(--ink-fg);
+}
+
+.gnr-rank-pos {
+  font-family: var(--serif);
+  font-weight: 700;
+  text-align: center;
+  color: var(--gold);
+}
+
+.gnr-rank-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gnr-rank-track {
+  height: 7px;
+  border-radius: 4px;
+  background: rgba(246, 239, 230, 0.14);
+  overflow: hidden;
+}
+
+.gnr-rank-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 4px;
+  background: rgba(246, 239, 230, 0.38);
+  transition: width 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.gnr-rank-fill.is-top {
+  background: linear-gradient(90deg, var(--red), var(--gold));
+}
+
+.gnr-rank-pct {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.gnr-rank-move {
+  text-align: right;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gnr-rank-move.is-up {
+  color: var(--gold);
+}
+
+.gnr-rank-move.is-down {
+  color: rgba(232, 145, 154, 0.8);
+}
+
+/* 目标线旁的标注 */
+.gnr-goal-line-text {
+  font-family: var(--sans);
+  font-size: 10px;
+  fill: rgba(255, 236, 196, 0.55);
+  letter-spacing: 0.06em;
+}
+
+.gnr-up {
+  color: var(--gold);
+}
+
+.gnr-down {
+  color: rgba(232, 145, 154, 0.85);
+}
+
+/* 控制按钮里的快捷键提示 */
+.gnr-btn2 kbd {
+  padding: 1px 5px;
+  border: 1px solid rgba(246, 239, 230, 0.24);
+  border-radius: 2px;
+  background: rgba(246, 239, 230, 0.06);
+  font-family: var(--sans);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--dim);
+}
+
+.gnr-btn2-solid kbd {
+  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(0, 0, 0, 0.16);
+  color: rgba(255, 255, 255, 0.86);
+}
+
+/* 命中目标时的庆祝横幅 */
+.gnr-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  padding: 10px 16px;
+  border: 1px solid rgba(217, 154, 43, 0.45);
+  border-radius: 3px;
+  background: rgba(217, 154, 43, 0.1);
+  font-size: 14px;
+  color: var(--ink-fg);
+  animation: gnr-banner-in 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes gnr-banner-in {
+  from {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.gnr-banner-seal {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border-radius: 3px;
+  background: var(--red);
+  color: #fff;
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 700;
 }
 
 .gnr-mcard-bar {
@@ -892,9 +1233,27 @@
 }
 
 .gnr-arow-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   font-family: var(--serif);
   font-size: 17px;
   font-weight: 700;
+}
+
+/* 每个服务前的一盏小灯：悬停时点亮，代表它「在线」 */
+.gnr-arow-lamp {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: rgba(246, 239, 230, 0.25);
+  transition: background 0.2s, box-shadow 0.2s;
+}
+
+.gnr-arow:hover .gnr-arow-lamp {
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(217, 154, 43, 0.16);
 }
 
 .gnr-arow-desc {

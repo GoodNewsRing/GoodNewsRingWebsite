@@ -55,7 +55,10 @@ export default function Architecture() {
           <div className="gnr-arch" role="list">
             {ROWS.map((r) => (
               <div className="gnr-arow" role="listitem" key={r.name}>
-                <span className="gnr-arow-name">{r.name}</span>
+                <span className="gnr-arow-name">
+                  <span className="gnr-arow-lamp" aria-hidden />
+                  {r.name}
+                </span>
                 <span className="gnr-arow-desc">{r.desc}</span>
                 <span className="gnr-arow-tech">{r.tech}</span>
               </div>

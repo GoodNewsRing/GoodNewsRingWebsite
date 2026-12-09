@@ -24,11 +24,12 @@ npm run lint     # eslint，max-warnings 0
 | 文件 | 内容 |
 | --- | --- |
 | `src/sections/Hero.tsx` | 首屏：标题、导语、可点击的铜锣 |
-| `src/components/Gong.tsx` | 铜锣矢量图与敲击动画（涟漪 + 锤子） |
-| `src/audio/gong.ts` | 现场合成的锣声，不依赖音频文件 |
+| `src/components/Gong.tsx` | 铜锣矢量图与敲击动画（涟漪、碎屑、连击提示） |
+| `src/audio/gong.ts` | 现场合成的锣声，不依赖音频文件；音高按五声音阶随敲击递增 |
 | `src/components/Band.tsx` | 四个概览数字 |
 | `src/sections/Features.tsx` | 六项能力 |
-| `src/sections/Showcase.tsx` | 可交互指标演示：上报数据、越线响锣、通知流 |
+| `src/sections/Showcase.tsx` | 可交互指标演示：看板 / 打榜两个视图、上报、越线响锣、庆祝横幅、实时模式、键盘快捷键、通知流 |
+| `src/utils/copy.ts` | 文案与派生文案（铜锣滚动提示、祝贺语、涨幅最大的指标） |
 | `src/sections/Integrate.tsx` | 接入示例（curl / CI / AI Agent 三个标签页） |
 | `src/sections/Architecture.tsx` | 五个服务的真实清单 |
 | `src/sections/Footer.tsx` | 页脚与仓库链接 |
@@ -41,7 +42,7 @@ npm run lint     # eslint，max-warnings 0
 （约 160 KB，只含本站用到的字形）。正文走系统字体栈，不额外下载。
 
 > 页面文案改动后如果新增了子集里没有的汉字，标题可能回退到系统宋体。
-> 需要重新生成子集时，收集页面用到的字符后用 `pyftsubset` 重新导出即可。
+> 重新生成直接跑 `scripts/subset-font.sh`（会扫 `src/` 下所有字符）。
 
 ## 演示数据
 

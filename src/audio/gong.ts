@@ -1,6 +1,9 @@
 /**
  * 现场合成的锣声：正弦/三角波的泛音列 + 一段衰减噪声。
  * 不依赖任何音频文件，第一次播放时才创建 AudioContext（浏览器要求用户手势）。
+ *
+ * 音高按中国传统五声音阶（宫商角徵羽）循环。敲得越多，音越往上走，
+ * 像连击编钟；敲满五个再高八度重来。
  */
 let ctx: AudioContext | null = null
 
@@ -15,15 +18,29 @@ function audio(): AudioContext | null {
 
 export type GongStrength = 'big' | 'small' | 'muted'
 
-export function gongSound(strength: GongStrength) {
+/** 五声音阶的十个音（两个八度），单位是相对基频的半音数。 */
+const PENTATONIC_SEMITONES = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21]
+
+export const NOTE_NAMES = ['宫', '商', '角', '徵', '羽']
+
+/** 第 n 次敲击对应的音名，以及是否已经翻到高八度。 */
+export function noteFor(strikeIndex: number): { name: string; octave: number } {
+  const safe = Math.max(0, strikeIndex)
+  const name = NOTE_NAMES[safe % 5]
+  const octave = Math.floor((safe % PENTATONIC_SEMITONES.length) / 5)
+  return { name, octave }
+}
+
+export function gongSound(strength: GongStrength, strikeIndex = 0) {
   if (strength === 'muted') return
   const c = audio()
   if (!c) return
 
-  const t = c.currentTime
-  const base = strength === 'big' ? 196 : 220
+  const semitones = PENTATONIC_SEMITONES[Math.max(0, strikeIndex) % PENTATONIC_SEMITONES.length]
+  const base = (strength === 'big' ? 196 : 220) * Math.pow(2, semitones / 12)
   const peak = strength === 'big' ? 0.42 : 0.26
 
+  const t = c.currentTime
   const master = c.createGain()
   master.gain.setValueAtTime(0, t)
   master.gain.linearRampToValueAtTime(peak, t + 0.012)
