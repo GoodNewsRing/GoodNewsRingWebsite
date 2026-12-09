@@ -50,7 +50,16 @@ npm run lint     # eslint，max-warnings 0
 
 ## 部署
 
-构建产物是纯静态文件，交给任意静态托管或现有 nginx：
+主路径是 **GitHub Pages**：`main` 分支推送后，`.github/workflows/website.yml` 会执行
+build → upload → deploy-pages，发布到
+
+**<https://goodnewsring.github.io/GoodNewsRingWebsite/>**
+
+站点挂在项目子路径下，所以 `vite.config.ts` 在构建期把 base 设成 `/GoodNewsRingWebsite/`
+（`npm run dev` / `npm run preview` 仍是根路径 `/`），字体用 CSS 相对路径 `../fonts/`。
+换到别的托管方式或换仓库名时，改 `PAGES_BASE` 即可。
+
+手动发布到其它静态托管也可以，产物同样是纯静态文件：
 
 ```bash
 npm run build
