@@ -3,7 +3,8 @@
 
 @font-face {
   font-family: 'GNR Serif';
-  src: url('/fonts/gnr-serif-sub.woff2') format('woff2');
+  /* 相对路径：dev 在根路径、GitHub Pages 在 /GoodNewsRingWebsite/ 子路径下都能取到。 */
+  src: url('../fonts/gnr-serif-sub.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;

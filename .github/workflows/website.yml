@@ -1,6 +1,14 @@
-name: website-ci
+name: website
 
-# 官网的构建校验。产物是静态文件，发布交给部署方（nginx / 静态托管）。
+# 官网构建 + 发布到 GitHub Pages。
+#
+# main 分支推送：构建 → 上传 → 部署到 https://goodnewsring.github.io/GoodNewsRingWebsite/
+# PR：只构建校验，不部署。
+# 手动 workflow_dispatch：同样走完整部署。
+#
+# 站点是纯静态产物，GitHub Pages 项目站点的子路径前缀在 vite.config.ts 里配成
+# /GoodNewsRingWebsite/（dev/preview 仍用根路径）。
+
 on:
   push:
     branches: [main]
@@ -8,15 +16,19 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
 concurrency:
-  group: website-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Pages 部署必须串行：并行部署会互相覆盖，后到的取消先到的。
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     steps:
       - uses: actions/checkout@v6
 
@@ -38,8 +50,24 @@ jobs:
       - name: build
         run: npm run build
 
-      - uses: actions/upload-artifact@v4
+      - name: configure pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: upload artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
         with:
-          name: website-dist
           path: dist
-          retention-days: 7
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: deploy to pages
+        id: deployment
+        uses: actions/deploy-pages@v4
