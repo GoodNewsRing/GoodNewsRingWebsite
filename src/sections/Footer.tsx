@@ -7,11 +7,17 @@ export default function Footer() {
       <div className="gnr-wrap">
         <div className="gnr-foot-top">
           <p className="gnr-foot-big">
-            把团队在乎的那个数字放上来，<em>让它在涨的时候响一次。</em>
+            <span>把团队在乎的那个数字放上来，</span>
+            <em>让它在涨的时候响一次。</em>
           </p>
-          <a className="gnr-btn gnr-btn-primary" href={REPO} target="_blank" rel="noopener noreferrer">
-            去 GitHub 看源码 <span aria-hidden>↗</span>
-          </a>
+          <div className="gnr-foot-actions">
+            <a className="gnr-btn gnr-btn-primary" href={REPO} target="_blank" rel="noopener noreferrer">
+              看源码 <span aria-hidden>↗</span>
+            </a>
+            <a className="gnr-foot-ghost" href="#top">
+              回到顶部 <span aria-hidden>↑</span>
+            </a>
+          </div>
         </div>
         <div className="gnr-foot-bottom">
           <span>© {new Date().getFullYear()} 捷音坊 GoodNewsRing · Apache-2.0 许可</span>

@@ -59,12 +59,19 @@ jobs:
 }
 
 const NOTES = [
-  '同一张 Token 既能上报也能读写：用户级管整个账户，产品级管一个产品，指标级只管一个数字。',
-  'GitHub 仓库、能被拉取的 HTTP 接口，都能挂到指标上，按固定间隔自动拉一次。',
-  '指标 Webhook 地址不改代码就能接上现有事件，哪怕事件来自别的团队、别的系统。',
+  {
+    title: '三种粒度的 Token',
+    text: '用户级管整个账户，产品级管一个产品，指标级只管一个数字。交给 CI 的凭证，权限可以收得很紧。',
+  },
+  {
+    title: '自动采集',
+    text: 'GitHub 仓库、任何可拉取的 HTTP 接口，都能挂到指标上，按固定间隔自动拉一次。',
+  },
+  {
+    title: 'Webhook 直连',
+    text: '指标 Webhook 地址不用改代码就能接上现有事件，哪怕是别的团队、别的系统发过来的。',
+  },
 ]
-
-const CIRCLED = ['一', '二', '三']
 
 export default function Integrate() {
   const [active, setActive] = useState<SnippetKey>('curl')
@@ -77,10 +84,13 @@ export default function Integrate() {
           <i aria-hidden />
           接进来
         </p>
-        <h2>从写一个脚本，到接进 CI，都是同一条路。</h2>
+        <h2>
+          <span>三行命令就能上报，</span>
+          <span>剩下的交给平台。</span>
+        </h2>
         <p className="gnr-secsub">
-          任何能发 HTTP 请求的东西都能给指标上报数据。三行命令就是一条最快的路径；
-          也可以把指标 Webhook 的地址交给 CI 和外部系统，数据一进来就自动响。
+          任何能发 HTTP 请求的东西都能往指标里写数：一条 curl、一个 CI 步骤，
+          或者把接口交给 AI Agent。值变了、越过线，提醒就按你配的规则自动发出去。
         </p>
 
         <div className="gnr-tabbed">
@@ -107,10 +117,13 @@ export default function Integrate() {
         />
 
         <div className="gnr-notes">
-          {NOTES.map((note, i) => (
-            <div className="gnr-note" key={note}>
-              <em aria-hidden>{CIRCLED[i]}</em>
-              <span>{note}</span>
+          {NOTES.map((note) => (
+            <div className="gnr-note" key={note.text}>
+              <em aria-hidden>·</em>
+              <span>
+                <b>{note.title}</b>
+                {note.text}
+              </span>
             </div>
           ))}
         </div>

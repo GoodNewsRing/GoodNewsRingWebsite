@@ -127,10 +127,13 @@ export default function Showcase() {
           <i aria-hidden />
           试一试
         </p>
-        <h2>三个指标，一块大屏，一次锣响。</h2>
+        <h2>
+          <span>三个指标，一块大屏，</span>
+          <span>一次锣响。</span>
+        </h2>
         <p className="gnr-secsub">
           下面这个面板和真实看板是同一套逻辑：上报一次数据，值动一次；值越过目标或触发条件，就响一次。
-          按「上报一批数据」，或者按空格键。
+          按空格上报、R 敲锣、S 换一批。
         </p>
 
         {banner && (

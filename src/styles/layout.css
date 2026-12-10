@@ -125,6 +125,18 @@
   position: relative;
   z-index: 1;
   max-width: 640px;
+  animation: gnr-copy-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@keyframes gnr-copy-in {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
 }
 
 .gnr-ribbon {
@@ -177,10 +189,18 @@
 
 .gnr-lede {
   max-width: 37em;
-  margin: 0 0 34px;
+  margin: 0 0 14px;
   font-size: clamp(16px, 1.5vw, 18.5px);
   line-height: 1.95;
   color: var(--dim);
+}
+
+/* 第二句是补充信息，字号和亮度都降一档，让主段先被读进去 */
+.gnr-lede-small {
+  margin-bottom: 30px;
+  font-size: clamp(13.5px, 1.15vw, 15px);
+  line-height: 1.85;
+  color: rgba(246, 239, 230, 0.48);
 }
 
 .gnr-actions {
@@ -231,6 +251,21 @@
   place-items: center;
   width: min(92%, 520px);
   aspect-ratio: 1;
+  /* 首屏唯一的进场动作：锣从暗处亮起并抬起。其余区块不加进场动画。 */
+  animation: gnr-gong-in 1.1s cubic-bezier(0.2, 0.75, 0.2, 1) 0.15s both;
+}
+
+@keyframes gnr-gong-in {
+  from {
+    opacity: 0;
+    transform: translateY(26px) scale(0.94);
+    filter: brightness(0.4) saturate(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 
 .gnr-gong svg {
@@ -385,40 +420,60 @@
   cursor: pointer;
 }
 
-/* ---------- 数字横条 ---------- */
+/* ---------- 数字横条 ----------
+   深色首屏与宣纸底之间的过渡带：保持深底，让「0 个需要你手写的后端」这类
+   数字落在暗处更显克制，也避免首屏下方出现一整片空洞的白。 */
 .gnr-band {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-  padding: 20px clamp(16px, 4vw, 56px);
-  background: var(--paper);
-  border-top: 1px solid var(--line);
+  gap: clamp(10px, 2vw, 28px);
+  padding: clamp(22px, 3vw, 34px) clamp(20px, 6vw, 88px);
+  background: var(--ink);
+  color: var(--ink-fg);
+  border-top: 1px solid rgba(246, 239, 230, 0.08);
 }
 
 .gnr-band-cell {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 10px 0;
+  align-items: baseline;
+  gap: 10px;
+  padding: 0;
 }
 
 .gnr-band-cell + .gnr-band-cell {
-  border-left: 1px solid var(--line);
-  padding-left: 16px;
+  border-left: 1px solid rgba(246, 239, 230, 0.12);
+  padding-left: clamp(10px, 2vw, 28px);
 }
 
 .gnr-band-cell b {
   font-family: var(--serif);
-  font-size: clamp(20px, 2.2vw, 26px);
+  font-size: clamp(26px, 3vw, 36px);
   font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
+  color: var(--gold);
+  flex: none;
 }
 
-.gnr-band-cell span {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  opacity: 0.6;
+.gnr-band-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.gnr-band-label {
+  font-size: 13.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: rgba(246, 239, 230, 0.88);
+}
+
+.gnr-band-sub {
+  font-size: 11.5px;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: rgba(246, 239, 230, 0.42);
 }
 
 /* ---------- 通用区块 ---------- */
@@ -454,20 +509,28 @@
 }
 
 .gnr-sec h2 {
-  max-width: 22em;
+  max-width: 20em;
   margin: 0 0 16px;
   font-family: var(--serif);
   font-weight: 700;
   font-size: clamp(26px, 3.4vw, 42px);
-  line-height: 1.2;
+  line-height: 1.25;
 }
+
+/* 区块标题由文案显式断行，避免浏览器把「团队」「正在」这种词拆到两行 */
+.gnr-sec h2 span {
+  display: block;
+  white-space: nowrap;
+}
+
 
 .gnr-secsub {
   max-width: 48em;
-  margin: 0 0 clamp(32px, 4vw, 52px);
+  margin: 0 0 clamp(28px, 3.4vw, 44px);
   font-size: 15.5px;
   line-height: 1.9;
   opacity: 0.72;
+  text-wrap: pretty;
 }
 
 /* ---------- 功能条目 ---------- */
@@ -485,12 +548,13 @@
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 4px;
-  transition: box-shadow 0.2s, transform 0.2s;
+  transition: box-shadow 0.2s, border-color 0.2s;
 }
 
 .gnr-entry:hover {
-  transform: translateY(-2px);
+  /* 只换阴影与描边，不做位移：卡片排在同一行时，位移会带着邻居一起抖。 */
   box-shadow: 0 14px 30px -22px rgba(26, 18, 20, 0.5);
+  border-color: rgba(216, 39, 43, 0.28);
 }
 
 .gnr-seal-sm {
@@ -554,6 +618,7 @@
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.25fr);
   gap: 18px;
+  align-items: start;
 }
 
 .gnr-metric-list {
@@ -1102,7 +1167,40 @@
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 18px;
+  margin-bottom: 22px;
+}
+
+/* AntD Segmented 的默认外观偏「表格」，这里压成和站点一致的纸面控件 */
+.gnr-tabbed .ant-segmented {
+  background: transparent;
+  padding: 0;
+  gap: 4px;
+  border-radius: 3px;
+}
+
+.gnr-tabbed .ant-segmented-item {
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  opacity: 0.72;
+}
+
+.gnr-tabbed .ant-segmented-item-label {
+  padding: 6px 16px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+}
+
+.gnr-tabbed .ant-segmented-item-selected {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--ink-fg);
+  opacity: 1;
+  box-shadow: none;
+}
+
+.gnr-tabbed .ant-segmented-thumb {
+  display: none;
 }
 
 .gnr-tab {
@@ -1149,10 +1247,21 @@
   border-radius: 4px;
   background: var(--ink);
   color: var(--paper-2);
-  overflow: auto;
+  overflow-x: auto;
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
   font-size: 13.5px;
   line-height: 1.8;
+}
+
+/* 窄屏下代码不再靠横向滚动：让它换行，否则 URL 与参数会被裁掉一半 */
+@media (max-width: 640px) {
+  .gnr-snippet {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    font-size: 12.5px;
+    padding: 14px 16px;
+  }
 }
 
 .gnr-c-com {
@@ -1167,16 +1276,20 @@
   color: #e8919a;
 }
 
+/* 接入说明：三条并排的注脚，比竖排更紧凑，也不和上方代码块抢视线 */
 .gnr-notes {
   display: grid;
-  gap: 12px;
-  margin-top: 22px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 2.4vw, 30px);
+  margin-top: clamp(24px, 3vw, 36px);
+  padding-top: clamp(20px, 2.6vw, 28px);
+  border-top: 1px solid var(--line);
 }
 
 .gnr-note {
   display: flex;
-  gap: 12px;
-  align-items: baseline;
+  gap: 10px;
+  align-items: flex-start;
   font-size: 13px;
   line-height: 1.8;
   opacity: 0.78;
@@ -1184,14 +1297,23 @@
 
 .gnr-note em {
   flex: none;
-  width: 34px;
-  padding-right: 8px;
-  border-right: 1px solid var(--line);
+  margin-top: 1px;
   font-style: normal;
   font-family: var(--serif);
   font-weight: 700;
+  font-size: 15px;
   color: var(--red);
-  text-align: center;
+  line-height: 1.6;
+}
+
+/* 注脚先给一句短标题，再展开细节 */
+.gnr-note span b {
+  display: block;
+  margin-bottom: 2px;
+  font-family: var(--serif);
+  font-size: 13.5px;
+  color: var(--ink);
+  opacity: 0.9;
 }
 
 /* ---------- 架构 ---------- */
@@ -1201,8 +1323,8 @@
 
 .gnr-codewrap {
   display: grid;
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
-  gap: 28px;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+  gap: clamp(24px, 4vw, 56px);
   align-items: start;
 }
 
@@ -1287,16 +1409,47 @@
 
 .gnr-foot-big {
   margin: 0;
-  max-width: 18em;
+  max-width: 15em;
   font-family: var(--serif);
   font-weight: 700;
   font-size: clamp(26px, 3.2vw, 40px);
-  line-height: 1.25;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+.gnr-foot-big {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12em;
+}
+
+/* 两段固定断行：前半句说「做什么」，后半句（朱砂色）说「结果」，不让标点落在行首 */
+.gnr-foot-big span,
+.gnr-foot-big em {
+  display: block;
 }
 
 .gnr-foot-big em {
   font-style: normal;
   color: var(--red);
+}
+
+.gnr-foot-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.gnr-foot-ghost {
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  color: rgba(246, 239, 230, 0.5);
+  text-decoration: none;
+}
+
+.gnr-foot-ghost:hover {
+  color: var(--gold);
 }
 
 .gnr-foot-bottom {
@@ -1327,6 +1480,10 @@
 @media (max-width: 1000px) {
   .gnr-console,
   .gnr-codewrap {
+    grid-template-columns: 1fr;
+  }
+
+  .gnr-notes {
     grid-template-columns: 1fr;
   }
 
@@ -1378,5 +1535,17 @@
   .gnr-brand-en,
   .gnr-brand-count {
     display: none;
+  }
+}
+
+/* 窄屏：标题允许按容器换行，否则 nowrap 会把字挤出屏幕 */
+@media (max-width: 640px) {
+  .gnr-hero h1 span,
+  .gnr-sec h2 span {
+    white-space: normal;
+  }
+
+  .gnr-last {
+    white-space: normal;
   }
 }

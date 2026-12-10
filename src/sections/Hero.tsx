@@ -12,8 +12,12 @@ export default function Hero() {
           <span className="gnr-last">都有回声。</span>
         </h1>
         <p className="gnr-lede">
-          捷音坊是给产品团队用的增长指标平台。把团队真正在乎的数字——GitHub Stars、注册数、营收——接进来；
-          它们往上涨一次，大屏就响一次，通知渠道同时收到一次消息。
+          捷音坊是给产品团队用的增长指标平台。把团队真正在乎的数字接进来——GitHub Stars、
+          新增注册、营收流水——它们每往上涨一次，会议室的大屏就响一次，团队的通知渠道上
+          同时落下一次提醒。
+        </p>
+        <p className="gnr-lede gnr-lede-small">
+          GitHub 登录，就有一个团队看板；加一行 curl，CI 也能往指标里写数。
         </p>
         <div className="gnr-actions">
           <a className="gnr-btn gnr-btn-primary" href="#shi">
