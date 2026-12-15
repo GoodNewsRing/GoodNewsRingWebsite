@@ -4,3 +4,24 @@ dist
 *.local
 .DS_Store
 tsconfig.tsbuildinfo
+
+# ===== 环境变量与密钥（开源仓库，绝不入库）=====
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development
+.env.test
+
+# ===== 证书与私钥 =====
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+
+# ===== 本地部署/调试产物 =====
+server-url.txt
+*.pid
+logs/
